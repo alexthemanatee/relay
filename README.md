@@ -31,17 +31,30 @@ pnpm build
 pnpm dev        # gateway on http://localhost:3000
 ```
 
+With [Ollama](https://ollama.com) running locally (`ollama pull llama3.2`), send
+an OpenAI-shaped chat request — no API key, fully local:
+
 ```bash
-curl http://localhost:3000/healthz
-# {"status":"ok","service":"relay-gateway","version":"0.1.0"}
+curl http://localhost:3000/v1/chat/completions \
+  -H 'content-type: application/json' \
+  -d '{"model":"llama3.2","messages":[{"role":"user","content":"hello"}]}'
 ```
 
-Once Phase 1 lands, any OpenAI client works with one line changed:
+Add `"stream": true` for token-by-token SSE. Any OpenAI SDK works with one line
+changed:
 
 ```ts
 import OpenAI from 'openai';
 const client = new OpenAI({ baseURL: 'http://localhost:3000/v1', apiKey: 'relay-dev' });
+const stream = await client.chat.completions.create({
+  model: 'llama3.2',
+  messages: [{ role: 'user', content: 'hello' }],
+  stream: true,
+});
 ```
+
+> Providers with fallback routing (OpenAI, Anthropic) and capability aliases
+> (`smart`/`fast`/`cheap`) arrive in Phase 2.
 
 ## Repo layout
 
@@ -74,7 +87,7 @@ log-bodies-off-by-default) arrive with the phases that motivate them. See
 Built in phases so the project is coherent and demoable at every stop.
 
 - [x] **Phase 0** — monorepo skeleton, CI green, `/healthz`, ADR-001
-- [ ] **Phase 1** — single-provider proxy (`/v1/chat/completions`), Ollama first, SSE streaming
+- [x] **Phase 1** — OpenAI-compatible proxy (`/v1/chat/completions`), Ollama provider, SSE streaming, timeout + client-disconnect cancellation
 - [ ] **Phase 2** — multi-provider routing, fallback chains, retries, circuit breaker
 - [ ] **Phase 3** — request log, `/metrics`, OTel tracing, cost dashboard
 - [ ] **Phase 4** — Python eval harness + CI regression gate
