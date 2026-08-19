@@ -43,8 +43,15 @@ Python eval CLI ──► runs prompt suites through the gateway ──► CI re
 **Phase 0 (done):** monorepo skeleton, CI green on both languages, gateway
 serves `/healthz`, ADR-001 written.
 
-Next: Phase 1 — single-provider proxy (`POST /v1/chat/completions`), Ollama
-first, streaming from day one.
+**Phase 1 (done):** OpenAI-compatible `POST /v1/chat/completions` with Zod
+validation; `Provider` interface + Ollama adapter; SSE streaming from day one;
+per-request timeout budget and client-disconnect cancellation via `AbortSignal`;
+provider-error taxonomy mapped to OpenAI-shaped error bodies; `x-relay-provider`
+response header. Unit tests use a mock provider; an opt-in suite (`OLLAMA_IT=1`)
+runs against live Ollama.
+
+Next: Phase 2 — OpenAI + Anthropic providers, config-driven model routing with
+fallback chains, retries, and a per-provider circuit breaker.
 
 ## Scaling path
 
